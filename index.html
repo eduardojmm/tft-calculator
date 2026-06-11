@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TFT Odds Calculator</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-orb orb-1"></div>
+    <div class="background-orb orb-2"></div>
+
+    <main class="container">
+        <header>
+            <h1>TFT <span class="highlight">Probability</span></h1>
+            <p>Calculadora Avançada de Probabilidades</p>
+        </header>
+
+        <section class="calculator-grid">
+            <!-- Inputs Panel -->
+            <div class="panel input-panel">
+                <div class="input-group">
+                    <label for="level">Nível do Jogador</label>
+                    <select id="level">
+                        <option value="1">Nível 1</option>
+                        <option value="2">Nível 2</option>
+                        <option value="3">Nível 3</option>
+                        <option value="4">Nível 4</option>
+                        <option value="5">Nível 5</option>
+                        <option value="6">Nível 6</option>
+                        <option value="7" selected>Nível 7</option>
+                        <option value="8">Nível 8</option>
+                        <option value="9">Nível 9</option>
+                        <option value="10">Nível 10</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="gold">Ouro Total <span class="tooltip" title="Inclui o custo de compra dos campeões">(?)</span></label>
+                    <input type="number" id="gold" value="50" min="2" max="999">
+                </div>
+
+                <div class="input-group">
+                    <label for="cost">Custo do Campeão</label>
+                    <div class="cost-selector" id="cost-selector">
+                        <button class="cost-btn cost-1" data-value="1">1</button>
+                        <button class="cost-btn cost-2" data-value="2">2</button>
+                        <button class="cost-btn cost-3" data-value="3">3</button>
+                        <button class="cost-btn cost-4 active" data-value="4">4</button>
+                        <button class="cost-btn cost-5" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="copies-out">Cópias Fora <span class="subtitle">(Mão de outros jogadores)</span></label>
+                    <input type="number" id="copies-out" value="0" min="0">
+                </div>
+
+                <div class="input-group">
+                     <label for="wanted">Quantas eu quero?</label>
+                     <input type="number" id="wanted" value="3" min="1" max="9">
+                </div>
+                
+                <button id="calc-btn" class="action-btn">Calcular Probabilidades</button>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="panel results-panel">
+                <div class="results-header">
+                    <h2>Resultados</h2>
+                    <span class="badge simulation-badge">Simulação (50k)</span>
+                </div>
+                
+                <div class="results-cards" id="results-container">
+                    <!-- Cards will be injected by JS -->
+                    <div class="empty-state">
+                        <p>Configure e calcule para ver as chances.</p>
+                    </div>
+                </div>
+
+                <div class="info-footer">
+                    <p>Considerando pool conservadora (outras cartas cheias).</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
