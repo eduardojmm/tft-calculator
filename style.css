@@ -28,14 +28,15 @@ body {
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     overflow-x: hidden;
     position: relative;
+    padding: 2rem 0;
 }
 
 /* Dynamic Background */
 .background-orb {
-    position: absolute;
+    position: fixed;
     border-radius: 50%;
     filter: blur(80px);
     z-index: 0;
@@ -76,7 +77,7 @@ body {
 
 header {
     text-align: center;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
 }
 
 header h1 {
@@ -91,10 +92,54 @@ header h1 {
     -webkit-text-fill-color: transparent;
 }
 
-.calculator-grid {
+/* ─── Tab Bar ─────────────────────────────────────────────── */
+.tab-bar {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.tab-btn {
+    padding: 0.55rem 1.2rem;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    backdrop-filter: blur(8px);
+}
+
+.tab-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+}
+
+.tab-btn.active {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 16px var(--primary-glow);
+}
+
+/* ─── Views ───────────────────────────────────────────────── */
+.tab-view {
+    display: none;
+}
+
+.tab-view.active {
     display: grid;
+}
+
+.calculator-grid {
     grid-template-columns: 1fr 1.2fr;
     gap: 2rem;
+}
+
+.settings-view {
+    grid-template-columns: 1fr;
 }
 
 @media (max-width: 768px) {
@@ -272,3 +317,162 @@ input:focus, select:focus {
     border-top: 1px solid var(--glass-border);
     padding-top: 1rem;
 }
+
+/* ─── Settings ────────────────────────────────────────────── */
+.settings-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.settings-header h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+}
+
+.settings-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+}
+
+.settings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.settings-table th {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-muted);
+    font-weight: 600;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.settings-table th:first-child {
+    text-align: left;
+}
+
+.settings-table td {
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    text-align: center;
+}
+
+.settings-table tr:last-child td {
+    border-bottom: none;
+}
+
+.settings-table tr:hover td {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.settings-table td:first-child {
+    text-align: left;
+    color: var(--text-muted);
+    font-weight: 600;
+    padding-left: 1rem;
+    white-space: nowrap;
+}
+
+/* Editable cells */
+.settings-table input[type="number"] {
+    width: 70px;
+    padding: 0.4rem 0.5rem;
+    text-align: center;
+    font-size: 0.9rem;
+    border-radius: 6px;
+    border: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.25);
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.settings-table input[type="number"]:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-glow);
+}
+
+/* Sum column */
+.sum-col {
+    min-width: 70px;
+}
+
+.sum-cell {
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0 0.5rem;
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+}
+
+.sum-ok {
+    color: #4ade80;
+}
+
+.sum-bad {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.1);
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+/* Cost header colors */
+.cost-header { font-weight: 700; }
+.cost-1-bg { color: var(--cost-1); }
+.cost-2-bg { color: var(--cost-2); }
+.cost-3-bg { color: var(--cost-3); }
+.cost-4-bg { color: var(--cost-4); }
+.cost-5-bg { color: var(--cost-5); }
+
+/* Settings action buttons */
+.settings-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.settings-actions .action-btn {
+    margin-top: 0;
+}
+
+.reset-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-muted) !important;
+    box-shadow: none !important;
+}
+
+.reset-btn:hover {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: var(--text-main) !important;
+}
+
+/* Feedback message */
+.settings-feedback {
+    font-size: 0.9rem;
+    min-height: 1.5rem;
+    text-align: center;
+    transition: opacity 0.3s;
+}
+
+.settings-feedback.success { color: #4ade80; }
+.settings-feedback.error   { color: #f87171; }

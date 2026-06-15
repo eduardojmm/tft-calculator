@@ -23,7 +23,14 @@
             <p>Calculadora Avançada de Probabilidades</p>
         </header>
 
-        <section class="calculator-grid">
+        <!-- Tab Bar -->
+        <nav class="tab-bar" id="tab-bar">
+            <button class="tab-btn active" id="tab-calc" data-tab="calculator">⚔️ Calculadora</button>
+            <button class="tab-btn" id="tab-settings" data-tab="settings">⚙️ Configurações</button>
+        </nav>
+
+        <!-- Calculator View -->
+        <section class="calculator-grid tab-view active" id="view-calculator">
             <!-- Inputs Panel -->
             <div class="panel input-panel">
                 <div class="input-group">
@@ -88,6 +95,64 @@
                 <div class="info-footer">
                     <p>Considerando pool conservadora (outras cartas cheias).</p>
                 </div>
+            </div>
+        </section>
+
+        <!-- Settings View -->
+        <section class="tab-view settings-view" id="view-settings">
+            <div class="panel settings-panel">
+                <div class="settings-section">
+                    <div class="settings-header">
+                        <h2>📊 Odds por Nível</h2>
+                        <p class="settings-desc">Probabilidade (%) de aparecer cada custo em cada nível. A soma de cada linha deve ser 100%.</p>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="settings-table" id="odds-table">
+                            <thead>
+                                <tr>
+                                    <th>Nível</th>
+                                    <th class="cost-header cost-1-bg">⭐ 1</th>
+                                    <th class="cost-header cost-2-bg">⭐⭐ 2</th>
+                                    <th class="cost-header cost-3-bg">⭐⭐⭐ 3</th>
+                                    <th class="cost-header cost-4-bg">⭐ 4</th>
+                                    <th class="cost-header cost-5-bg">⭐ 5</th>
+                                    <th class="sum-col">Soma</th>
+                                </tr>
+                            </thead>
+                            <tbody id="odds-tbody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <div class="settings-header">
+                        <h2>🏊 Pool de Campeões</h2>
+                        <p class="settings-desc">Quantidade de campeões distintos e cópias por campeão em cada tier.</p>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="settings-table" id="pool-table">
+                            <thead>
+                                <tr>
+                                    <th>Custo</th>
+                                    <th>Campeões Distintos</th>
+                                    <th>Cópias por Campeão</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pool-tbody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="settings-actions">
+                    <button id="save-settings-btn" class="action-btn save-btn">💾 Salvar Configurações</button>
+                    <button id="reset-settings-btn" class="action-btn reset-btn">↺ Restaurar Padrão</button>
+                </div>
+
+                <div id="settings-feedback" class="settings-feedback"></div>
             </div>
         </section>
     </main>

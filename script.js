@@ -3,10 +3,9 @@
  * Uses Monte Carlo simulation to estimate odds.
  */
 
-// --- Constants & Data ---
+// --- Default Constants (restored on reset) ---
 
-// Drop Rates by Level [Lvl 1-10] -> [cost1%, cost2%, cost3%, cost4%, cost5%]
-const DROP_RATES = [
+const DEFAULT_DROP_RATES = [
     [1.00, 0,    0,    0,    0   ], // Lvl 1
     [1.00, 0,    0,    0,    0   ], // Lvl 2
     [0.75, 0.25, 0,    0,    0   ], // Lvl 3
@@ -19,8 +18,7 @@ const DROP_RATES = [
     [0.05, 0.10, 0.20, 0.40, 0.25]  // Lvl 10
 ];
 
-// Pool Config: [Cost] -> { distinct champions, copies per champion }
-const POOL_CONFIG = {
+const DEFAULT_POOL_CONFIG = {
     1: { distinct: 14, copies: 30 },
     2: { distinct: 13, copies: 25 },
     3: { distinct: 13, copies: 18 },
@@ -28,21 +26,47 @@ const POOL_CONFIG = {
     5: { distinct: 12, copies: 9  }
 };
 
+// --- Live Data (mutated by Settings) ---
+let DROP_RATES  = DEFAULT_DROP_RATES.map(row => [...row]);
+let POOL_CONFIG = JSON.parse(JSON.stringify(DEFAULT_POOL_CONFIG));
+
 const SIMULATIONS = 50000;
 const HIGH_PROBABILITY_THRESHOLD = 70; // % above which a result is highlighted
 
 // --- DOM Elements ---
-const elLevel       = document.getElementById('level');
-const elGold        = document.getElementById('gold');
-const elCopiesOut   = document.getElementById('copies-out');
-const elWanted      = document.getElementById('wanted');
-const btnCalc       = document.getElementById('calc-btn');
+const elLevel          = document.getElementById('level');
+const elGold           = document.getElementById('gold');
+const elCopiesOut      = document.getElementById('copies-out');
+const elWanted         = document.getElementById('wanted');
+const btnCalc          = document.getElementById('calc-btn');
 const resultsContainer = document.getElementById('results-container');
-const costBtns      = document.querySelectorAll('.cost-btn');
+const costBtns         = document.querySelectorAll('.cost-btn');
+
+// Settings DOM
+const oddsTbody        = document.getElementById('odds-tbody');
+const poolTbody        = document.getElementById('pool-tbody');
+const btnSave          = document.getElementById('save-settings-btn');
+const btnReset         = document.getElementById('reset-settings-btn');
+const settingsFeedback = document.getElementById('settings-feedback');
 
 let selectedCost = 4; // Default
 
-// --- Event Listeners ---
+// ─── Tab Navigation ────────────────────────────────────────
+
+document.getElementById('tab-bar').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+
+    const target = btn.dataset.tab;
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+
+    btn.classList.add('active');
+    document.getElementById(`view-${target}`).classList.add('active');
+});
+
+// ─── Calculator Event Listeners ────────────────────────────
 
 costBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -56,7 +80,130 @@ btnCalc.addEventListener('click', () => {
     calculateAndRender();
 });
 
-// --- Core Logic ---
+// ─── Settings: Build Tables ────────────────────────────────
+
+function buildOddsTable() {
+    oddsTbody.innerHTML = '';
+    DROP_RATES.forEach((row, lvlIdx) => {
+        const tr = document.createElement('tr');
+
+        const lvlTd = document.createElement('td');
+        lvlTd.textContent = `Nível ${lvlIdx + 1}`;
+        tr.appendChild(lvlTd);
+
+        row.forEach((val, costIdx) => {
+            const td = document.createElement('td');
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.min  = '0';
+            input.max  = '100';
+            input.step = '1';
+            input.value = Math.round(val * 100);
+            input.dataset.row  = lvlIdx;
+            input.dataset.col  = costIdx;
+            input.id = `odds-${lvlIdx}-${costIdx}`;
+            input.addEventListener('input', () => updateSumCell(lvlIdx));
+            td.appendChild(input);
+            tr.appendChild(td);
+        });
+
+        // Sum cell
+        const sumTd = document.createElement('td');
+        sumTd.id = `sum-${lvlIdx}`;
+        sumTd.className = 'sum-cell';
+        tr.appendChild(sumTd);
+
+        oddsTbody.appendChild(tr);
+        updateSumCell(lvlIdx);
+    });
+}
+
+function updateSumCell(lvlIdx) {
+    let total = 0;
+    for (let c = 0; c < 5; c++) {
+        const input = document.getElementById(`odds-${lvlIdx}-${c}`);
+        total += parseFloat(input?.value || 0);
+    }
+    const cell = document.getElementById(`sum-${lvlIdx}`);
+    cell.textContent = total + '%';
+    cell.className = 'sum-cell ' + (Math.abs(total - 100) < 0.5 ? 'sum-ok' : 'sum-bad');
+}
+
+function buildPoolTable() {
+    poolTbody.innerHTML = '';
+    for (let cost = 1; cost <= 5; cost++) {
+        const { distinct, copies } = POOL_CONFIG[cost];
+        const tr = document.createElement('tr');
+
+        const costTd = document.createElement('td');
+        costTd.innerHTML = `<span style="color: var(--cost-${cost}); font-weight:700;">★ ${cost}</span>`;
+        tr.appendChild(costTd);
+
+        ['distinct', 'copies'].forEach(field => {
+            const td = document.createElement('td');
+            const input = document.createElement('input');
+            input.type  = 'number';
+            input.min   = '1';
+            input.step  = '1';
+            input.value = field === 'distinct' ? distinct : copies;
+            input.id    = `pool-${cost}-${field}`;
+            td.appendChild(input);
+            tr.appendChild(td);
+        });
+
+        poolTbody.appendChild(tr);
+    }
+}
+
+// ─── Settings: Save & Reset ────────────────────────────────
+
+btnSave.addEventListener('click', () => {
+    // Validate odds rows sum to ~100
+    for (let lvl = 0; lvl < 10; lvl++) {
+        let total = 0;
+        for (let c = 0; c < 5; c++) {
+            total += parseFloat(document.getElementById(`odds-${lvl}-${c}`)?.value || 0);
+        }
+        if (Math.abs(total - 100) > 0.5) {
+            showFeedback(`❌ Nível ${lvl + 1}: a soma das odds deve ser 100% (atual: ${total}%)`, 'error');
+            return;
+        }
+    }
+
+    // Commit odds
+    for (let lvl = 0; lvl < 10; lvl++) {
+        for (let c = 0; c < 5; c++) {
+            DROP_RATES[lvl][c] = parseFloat(document.getElementById(`odds-${lvl}-${c}`).value) / 100;
+        }
+    }
+
+    // Commit pool
+    for (let cost = 1; cost <= 5; cost++) {
+        POOL_CONFIG[cost].distinct = parseInt(document.getElementById(`pool-${cost}-distinct`).value);
+        POOL_CONFIG[cost].copies   = parseInt(document.getElementById(`pool-${cost}-copies`).value);
+    }
+
+    showFeedback('✅ Configurações salvas! O próximo cálculo usará os novos valores.', 'success');
+});
+
+btnReset.addEventListener('click', () => {
+    DROP_RATES  = DEFAULT_DROP_RATES.map(row => [...row]);
+    POOL_CONFIG = JSON.parse(JSON.stringify(DEFAULT_POOL_CONFIG));
+    buildOddsTable();
+    buildPoolTable();
+    showFeedback('↺ Valores restaurados para o padrão.', 'success');
+});
+
+function showFeedback(msg, type) {
+    settingsFeedback.textContent = msg;
+    settingsFeedback.className   = `settings-feedback ${type}`;
+    setTimeout(() => {
+        settingsFeedback.textContent = '';
+        settingsFeedback.className   = 'settings-feedback';
+    }, 4000);
+}
+
+// ─── Core Calculation Logic ────────────────────────────────
 
 function calculateAndRender() {
     // 1. Get & Validate Inputs
@@ -91,7 +238,6 @@ function calculateAndRender() {
         return;
     }
 
-    // Copies of our target unit still in the pool
     const currentTargetPool = initialTargetCopies - copiesOut;
 
     // Total copies of all units of this cost in the pool.
@@ -99,21 +245,18 @@ function calculateAndRender() {
     const totalPoolForCost = (distinct * copiesPerChamp) - copiesOut;
 
     // 3. Run Simulation
-    // results[w] counts how many runs found >= w copies (1-indexed, size wanted+1)
     const results = new Array(wanted + 1).fill(0);
 
     for (let i = 0; i < SIMULATIONS; i++) {
-        let simGold      = gold;
-        let found        = 0;
+        let simGold       = gold;
+        let found         = 0;
         let runTargetPool = currentTargetPool;
         let runTotalPool  = totalPoolForCost;
 
         while (simGold >= 2) {
-            simGold -= 2; // Each roll costs 2 gold
+            simGold -= 2;
 
-            // Generate 5 shop slots
             for (let slot = 0; slot < 5; slot++) {
-                // A. Determine cost tier of this slot
                 const costRoll = Math.random();
                 let chosenCost = 1;
                 let cumProb    = 0;
@@ -127,12 +270,9 @@ function calculateAndRender() {
                     }
                 }
 
-                // B. If the slot matches our target cost, check if it's our unit
                 if (chosenCost === selectedCost) {
                     const unitProb = runTargetPool / runTotalPool;
-
                     if (Math.random() < unitProb) {
-                        // Found our unit — buy it if we can afford it
                         if (simGold >= selectedCost) {
                             simGold -= selectedCost;
                             found++;
@@ -144,7 +284,6 @@ function calculateAndRender() {
             }
         }
 
-        // Tally: a run where we found 3 counts toward P(>=1), P(>=2), P(>=3)
         for (let w = 1; w <= wanted; w++) {
             if (found >= w) results[w]++;
         }
@@ -168,3 +307,7 @@ function calculateAndRender() {
 
     resultsContainer.innerHTML = html;
 }
+
+// ─── Init ──────────────────────────────────────────────────
+buildOddsTable();
+buildPoolTable();
